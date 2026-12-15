@@ -26,7 +26,7 @@ apiClient.interceptors.response.use(
         if (error.response && (error.response.status === 401 || error.response.status === 403) && !isAuthEndpoint) {
             localStorage.removeItem('token');
             localStorage.removeItem('user');
-            window.location.reload(); // Hanya reload jika token habis di halaman Dashboard
+            window.dispatchEvent(new Event('auth-logout'));
         }
         return Promise.reject(error);
     }

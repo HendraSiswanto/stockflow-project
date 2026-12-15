@@ -1,12 +1,29 @@
-import { useState } from 'react';
+import { useState,useEffect } from 'react';
 import { Sidebar } from './components/Sidebar';
 import { OverviewDashboard } from './components/OverviewDashboard';
 import { ProductDashboard } from './components/ProductDashboard';
 import { CategoryManager } from './components/CategoryManager';
 import { HistoryLogs } from './components/HistoryLogs';
+import { LoginPage } from './components/LoginPage';
 
 function App() {
-    const [activeTab, setActiveTab] = useState<'overview' | 'products' | 'categories' | 'history'>('overview');
+        const [activeTab, setActiveTab] = useState<'overview' | 'products' | 'categories' | 'history'>('overview');
+    // Di dalam function App()
+    const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
+        return Boolean(localStorage.getItem('token'));
+    });
+
+    useEffect(() => {
+        const handleLogout = () => setIsAuthenticated(false);
+        window.addEventListener('auth-logout', handleLogout);
+        return () => window.removeEventListener('auth-logout', handleLogout);
+    }, []);
+
+    if (!isAuthenticated) {
+        return <LoginPage onLoginSuccess={() => setIsAuthenticated(true)} />;
+    }
+
+    // ... lanjutkan return tampilan Dashboard StockFlow Anda yang sudah ada di bawah ini
 
     const renderContent = () => {
         switch (activeTab) {
