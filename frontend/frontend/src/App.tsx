@@ -13,6 +13,14 @@ function App() {
         return Boolean(localStorage.getItem('token'));
     });
 
+    const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+
+    useEffect(() => {
+        const handleResize = () => setIsMobile(window.innerWidth < 768);
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, []);
+
     useEffect(() => {
         const handleLogout = () => setIsAuthenticated(false);
         window.addEventListener('auth-logout', handleLogout);
@@ -46,7 +54,12 @@ function App() {
             <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
 
             {/* Konten Halaman Aktif di Sebelah Kanan */}
-            <main style={{ flex: 1, marginLeft: '260px', padding: '40px', minWidth: 0 }}>
+            <main  style={{
+                marginLeft: isMobile ? 0 : '260px',
+                padding: isMobile ? '76px 16px 84px 16px' : '32px',
+                minHeight: '100vh',
+                backgroundColor: '#f8fafc',
+            }}>
                 {renderContent()}
             </main>
         </div>
