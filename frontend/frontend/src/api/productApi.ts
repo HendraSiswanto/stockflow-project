@@ -8,6 +8,52 @@ const apiClient = axios.create({
     },
 });
 
+
+// --- TAMBAHAN 1: AXIOS INTERCEPTOR (Otomatis bawa token JWT ke semua endpoint) ---
+apiClient.interceptors.request.use((config) => {
+    const token = localStorage.getItem('token');
+    if (token && config.headers) {
+        config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+});
+
+apiClient.interceptors.response.use(
+    (response) => response,
+    (error) => {
+        const isAuthEndpoint = error.config?.url?.includes('/auth/');
+        
+        if (error.response && (error.response.status === 401 || error.response.status === 403) && !isAuthEndpoint) {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.reload(); // Hanya reload jika token habis di halaman Dashboard
+        }
+        return Promise.reject(error);
+    }
+);
+
+
+
+// --- TAMBAHAN 2: AUTH ENDPOINTS (Login & Register) ---
+export interface AuthResponse {
+    success: boolean;
+    token: string | null;
+    username: string;
+    fullName: string | null;
+    role: string | null;
+    message: string;
+}
+
+export const loginUser = async (credentials: { username: string; password: string }): Promise<AuthResponse> => {
+    const response = await apiClient.post<AuthResponse>('/auth/login', credentials);
+    return response.data;
+};
+
+export const registerUser = async (data: { username: string; password: string; fullName: string; role?: string }): Promise<AuthResponse> => {
+    const response = await apiClient.post<AuthResponse>('/auth/register', data);
+    return response.data;
+};
+
 // --- PRODUCT ENDPOINTS ---
 export interface JpaPageResponse<T> {
     content: T[];
@@ -106,3 +152,5 @@ export const getSummary = async (): Promise<SummaryResponse> => {
     const response = await apiClient.get<SummaryResponse>('/history/summary');
     return response.data;
 };
+
+
