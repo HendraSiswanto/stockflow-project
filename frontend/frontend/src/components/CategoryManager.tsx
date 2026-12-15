@@ -15,13 +15,12 @@ export const CategoryManager = () => {
             const data = await getCategories();
             setCategories(Array.isArray(data) ? data : []);
             setError(null);
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
         } catch (err: any) {
             if (err?.response?.status === 404) {
                 setCategories([]);
                 setError(null);
             } else {
-                setError("Terjadi kendala koneksi saat memuat kategori. Anda tetap dapat mencoba menambah data.");
+                setError("Terjadi kendala koneksi saat memuat kategori.");
             }
         } finally {
             setLoading(false);
@@ -29,14 +28,12 @@ export const CategoryManager = () => {
     };
 
     useEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
         fetchCategoriesSafe();
     }, []);
 
     const handleCreate = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!newCategoryName.trim()) return;
-
         try {
             await createCategory(newCategoryName);
             setNewCategoryName('');
@@ -48,7 +45,6 @@ export const CategoryManager = () => {
 
     const handleDelete = async (id: number) => {
         if (!window.confirm("Apakah Anda yakin ingin menghapus kategori ini?")) return;
-
         try {
             await deleteCategory(id);
             await fetchCategoriesSafe();
@@ -59,7 +55,6 @@ export const CategoryManager = () => {
 
     const handleUpdate = async (id: number) => {
         if (!editingName.trim()) return;
-
         try {
             await updateCategory(id, editingName);
             setEditingId(null);
@@ -70,87 +65,71 @@ export const CategoryManager = () => {
         }
     };
 
-    const startEditing = (category: Category) => {
-        setEditingId(category.id);
-        setEditingName(category.name);
-    };
-
-    if (loading) return <div style={{ padding: '24px', color: '#64748b' }}>Memuat Kategori...</div>;
+    if (loading) return <div style={{ padding: '32px', textAlign: 'center', color: '#64748b' }}>Memuat kategori...</div>;
 
     return (
-        <div style={{ padding: '24px', backgroundColor: '#ffffff', borderRadius: '12px', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)' }}>
-            <div style={{ marginBottom: '20px' }}>
-                <h2 style={{ fontSize: '22px', fontWeight: '700', color: '#1e293b', margin: '0 0 4px 0' }}>Master Manajemen Kategori</h2>
-                <p style={{ color: '#64748b', margin: 0, fontSize: '14px' }}>Kelola daftar kelompok barang kos maupun kasir POS</p>
+        <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
+            <div style={{ marginBottom: '24px' }}>
+                <h1 style={{ fontSize: 'clamp(22px, 4vw, 28px)', fontWeight: 800, color: '#0f172a', margin: '0 0 4px 0', letterSpacing: '-0.02em' }}>
+                    Manajemen Kategori
+                </h1>
+                <p style={{ color: '#64748b', margin: 0, fontSize: '14px' }}>Kelompokkan produk agar mudah dicari dan diaudit</p>
             </div>
 
-            {error && (
-                <div style={{ padding: '12px 16px', backgroundColor: '#fee2e2', color: '#b91c1c', borderRadius: '8px', marginBottom: '20px', fontSize: '14px' }}>
-                    {error}
-                </div>
-            )}
-
-            <form onSubmit={handleCreate} style={{ display: 'flex', gap: '12px', marginBottom: '24px' }}>
-                <input
-                    type="text"
-                    placeholder="Nama Kategori Baru (misal: Cemilan, Sabun)"
-                    value={newCategoryName}
-                    onChange={(e) => setNewCategoryName(e.target.value)}
-                    style={{ flex: 1, padding: '10px 14px', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '14px' }}
-                />
-                <button type="submit" style={{ padding: '10px 20px', backgroundColor: '#2563eb', color: 'white', border: 'none', borderRadius: '8px', fontWeight: '600', cursor: 'pointer' }}>
-                    + Tambah
-                </button>
-            </form>
-
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '16px' }}>
-                {categories.map((category) => (
-                    <div key={category.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#f8fafc', padding: '14px 16px', borderRadius: '10px', border: '1px solid #e2e8f0' }}>
-                        {editingId === category.id ? (
-                            <div style={{ display: 'flex', gap: '8px', width: '100%' }}>
-                                <input
-                                    type="text"
-                                    value={editingName}
-                                    onChange={(e) => setEditingName(e.target.value)}
-                                    style={{ flex: 1, padding: '4px 8px', border: '1px solid #3b82f6', borderRadius: '4px', fontSize: '14px' }}
-                                />
-                                <button onClick={() => handleUpdate(category.id)} style={{ padding: '4px 10px', backgroundColor: '#10b981', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '12px', fontWeight: '600' }}>
-                                    Simpan
-                                </button>
-                                <button onClick={() => setEditingId(null)} style={{ padding: '4px 10px', backgroundColor: '#64748b', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '12px', fontWeight: '600' }}>
-                                    Batal
-                                </button>
-                            </div>
-                        ) : (
-                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
-                                <div>
-                                    <span style={{ fontWeight: '600', color: '#334155' }}>{category.name}</span>
-                                    <span style={{ fontSize: '12px', color: '#94a3b8', marginLeft: '8px' }}>(ID: {category.id})</span>
-                                </div>
-                                <div style={{ display: 'flex', gap: '6px' }}>
-                                    <button
-                                        onClick={() => startEditing(category)}
-                                        style={{ border: 'none', background: 'none', color: '#4f46e5', fontWeight: '600', cursor: 'pointer', fontSize: '13px' }}
-                                    >
-                                        Edit
-                                    </button>
-                                    <span style={{ color: '#cbd5e1' }}>|</span>
-                                    <button
-                                        onClick={() => handleDelete(category.id)}
-                                        style={{ border: 'none', background: 'none', color: '#ef4444', fontWeight: '600', cursor: 'pointer', fontSize: '13px' }}
-                                    >
-                                        Hapus
-                                    </button>
-                                </div>
-                            </div>
-                        )}
-                    </div>
-                ))}
-                {categories.length === 0 && (
-                    <div style={{ color: '#94a3b8', fontSize: '14px', gridColumn: '1/-1', textAlign: 'center', padding: '12px' }}>
-                        Belum ada data kategori. Silakan tambah kategori baru di atas.
+            <div style={{ backgroundColor: '#ffffff', padding: '20px', borderRadius: '14px', border: '1px solid #e2e8f0', boxShadow: '0 1px 3px rgba(15,23,42,0.04)' }}>
+                {error && (
+                    <div style={{ padding: '12px 16px', backgroundColor: '#fef2f2', color: '#dc2626', borderRadius: '8px', marginBottom: '16px', fontSize: '14px' }}>
+                        {error}
                     </div>
                 )}
+
+                <form onSubmit={handleCreate} style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginBottom: '24px' }}>
+                    <input
+                        type="text"
+                        placeholder="Nama kategori baru (misal: Minuman, Alat Tulis)"
+                        value={newCategoryName}
+                        onChange={(e) => setNewCategoryName(e.target.value)}
+                        style={{ flex: '1 1 220px', padding: '10px 14px', border: '1px solid #cbd5e1', borderRadius: '10px', fontSize: '14px', outline: 'none' }}
+                    />
+                    <button type="submit" style={{ padding: '10px 20px', backgroundColor: '#4f46e5', color: 'white', border: 'none', borderRadius: '10px', fontWeight: 600, fontSize: '14px', cursor: 'pointer' }}>
+                        + Tambah
+                    </button>
+                </form>
+
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '12px' }}>
+                    {categories.map((category) => (
+                        <div key={category.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#f8fafc', padding: '14px 16px', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
+                            {editingId === category.id ? (
+                                <div style={{ display: 'flex', gap: '6px', width: '100%' }}>
+                                    <input
+                                        type="text"
+                                        value={editingName}
+                                        onChange={(e) => setEditingName(e.target.value)}
+                                        style={{ flex: 1, minWidth: 0, padding: '6px 10px', border: '1px solid #4f46e5', borderRadius: '6px', fontSize: '14px' }}
+                                    />
+                                    <button onClick={() => handleUpdate(category.id)} style={{ padding: '6px 10px', backgroundColor: '#10b981', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontSize: '12px', fontWeight: 600 }}>✓</button>
+                                    <button onClick={() => setEditingId(null)} style={{ padding: '6px 10px', backgroundColor: '#64748b', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontSize: '12px', fontWeight: 600 }}>✕</button>
+                                </div>
+                            ) : (
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
+                                    <div>
+                                        <div style={{ fontWeight: 600, color: '#0f172a', fontSize: '14px' }}>{category.name}</div>
+                                        <div style={{ fontSize: '11px', color: '#94a3b8' }}>ID #{category.id}</div>
+                                    </div>
+                                    <div style={{ display: 'flex', gap: '8px' }}>
+                                        <button onClick={() => { setEditingId(category.id); setEditingName(category.name); }} style={{ border: 'none', background: '#eef2ff', color: '#4f46e5', padding: '5px 10px', borderRadius: '6px', fontWeight: 600, cursor: 'pointer', fontSize: '12px' }}>Edit</button>
+                                        <button onClick={() => handleDelete(category.id)} style={{ border: 'none', background: '#fef2f2', color: '#dc2626', padding: '5px 10px', borderRadius: '6px', fontWeight: 600, cursor: 'pointer', fontSize: '12px' }}>Hapus</button>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    ))}
+                    {categories.length === 0 && (
+                        <div style={{ color: '#94a3b8', fontSize: '14px', gridColumn: '1/-1', textAlign: 'center', padding: '20px' }}>
+                            Belum ada data kategori.
+                        </div>
+                    )}
+                </div>
             </div>
         </div>
     );
